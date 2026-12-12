@@ -37,6 +37,33 @@ namespace_imports = [
 ]
 
 
+def blob_fixup_face_enroll(
+    ctx: BlobFixupCtx,
+    file: File,
+    file_path: str,
+    *args,
+    **kwargs,
+):
+    patches = {
+        0x2FA8C: (bytes.fromhex('08060034'), bytes.fromhex('1f2003d5')),
+        0x2FB04: (bytes.fromhex('08080034'), bytes.fromhex('1f2003d5')),
+        0x3EAF0: (bytes.fromhex('c801f837'), bytes.fromhex('68020034')),
+    }
+    with open(file_path, 'rb+') as blob:
+        data = bytearray(blob.read())
+        for offset, (original, replacement) in patches.items():
+            current = bytes(data[offset:offset + 4])
+            if current == replacement:
+                continue
+            if current != original:
+                raise RuntimeError(
+                    f'Unexpected face HAL bytes at 0x{offset:x}: {current.hex()}'
+                )
+            data[offset:offset + 4] = replacement
+        blob.seek(0)
+        blob.write(data)
+        blob.truncate()
+
 def blob_fixup_graphic_buffer_size(
     ctx: BlobFixupCtx,
     file: File,
@@ -99,7 +126,8 @@ blob_fixups: blob_fixups_user_type = {
         .replace_needed('libtinyxml2.so', 'libtinyxml2-v34.so'),
     'odm/bin/hw/vendor.oplus.hardware.biometrics.face@1.0-service': blob_fixup()
         .add_needed('libbase_shim.so')
-        .clear_symbol_version('_ZN7android4base4TrimERKNSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEE'),
+        .clear_symbol_version('_ZN7android4base4TrimERKNSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEE')
+        .call(blob_fixup_face_enroll),
     'odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service_uff': blob_fixup()
         .add_needed('libshims_aidl_fingerprint_v2.oplus.so'),
     'odm/bin/hw/vendor.oplus.hardware.charger-V11-service': blob_fixup()
