@@ -958,6 +958,7 @@ vendor/lib64/vendor.qti.qspmhal@1.0-impl.so
 vendor/lib64/vendor.qti.qspmhal@1.0.so
 
 # Power-off alarm
+-product/app/PowerOffAlarm/PowerOffAlarm.apk|6b8aa2a6b6feaa2da0f45be0a9a8147f46f10f50
 vendor/bin/hw/vendor.qti.hardware.alarm@1.0-service
 vendor/bin/power_off_alarm
 vendor/etc/init/vendor.qti.hardware.alarm@1.0-service.rc
